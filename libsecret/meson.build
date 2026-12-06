@@ -100,6 +100,15 @@ libsecret = library('secret-@0@'.format(api_version_major),
   install: true,
 )
 
+# Also create a static library used for our tests which doesn't hide symbols
+libsecret_static = static_library('secret-@0@'.format(api_version_major),
+  [ libsecret_sources, _dbus_generated, _enums_generated ],
+  dependencies: libsecret_dependencies,
+  link_with: libegg,
+  c_args: libsecret_cflags,
+  include_directories: config_h_dir,
+)
+
 install_headers(libsecret_headers,
   subdir: installed_headers_subdir,
 )
@@ -249,6 +258,7 @@ foreach _test : test_names
     '@0@.c'.format(_test),
     dependencies: libsecret_dependencies,
     link_with: [
+      libsecret_static,
       mock_service_lib,
     ],
     include_directories: config_h_dir,
